@@ -28,12 +28,22 @@ describe("PDFUnit.dateToIso8601", () => {
 		assert.equal(dateToIso8601("D:20220315191734+05"), "2022-03-15T19:17:34+05:00");
 	});
 
+	it("should keep offset minutes written as HH:mm or HHmm", () => {
+		// Not the PDF spec format, but some PDF producers write these
+		assert.equal(dateToIso8601("D:20220315191734+05:45"), "2022-03-15T19:17:34+05:45");
+		assert.equal(dateToIso8601("D:20220315191734-03:30"), "2022-03-15T19:17:34-03:30");
+		assert.equal(dateToIso8601("D:20220315191734+05:30"), "2022-03-15T19:17:34+05:30");
+		assert.equal(dateToIso8601("D:20220315191734+0545"), "2022-03-15T19:17:34+05:45");
+	});
+
 	it("should always return a date that Date.parse accepts", () => {
 		const inputs = [
 			"D:20220315191734Z00'00'",
 			"D:20220315191734-08'",
 			"D:20220315191734+05",
 			"D:20220315191734+05'30'",
+			"D:20220315191734+05:45",
+			"D:20220315191734+0545",
 		];
 		for (const input of inputs) {
 			const iso = dateToIso8601(input);
