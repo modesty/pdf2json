@@ -80,6 +80,7 @@ export default defineConfig([
 		languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
 		rules: {
 			"no-unused-vars": "off",
+			"@typescript-eslint/no-generated-empty-object-type": "off",
 			"@typescript-eslint/no-unused-vars": ["error", noUnusedVarsOptions],
 			"@typescript-eslint/no-unused-expressions": [
 				"error",
