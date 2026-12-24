@@ -1,0 +1,36 @@
+version: 2                                                                                           
+updates:                                                                                             
+  - package-ecosystem: "npm"                                                                         
+    directory: "/"                                                                                   
+    schedule:                                                                                        
+      interval: "weekly"                                                                             
+    versioning-strategy: "increase"                                                                  
+    cooldown:                                                                                        
+      default-days: 7                                                                                
+    commit-message:                                                                                  
+      prefix: "chore"                                                                                
+    groups:                                                                                          
+      dev-dependencies:                                                                              
+        applies-to: version-updates                                                                  
+        dependency-type: "development"                                                               
+        patterns: ["*"]                                                                              
+        exclude-patterns: ["esbuild"]
+        update-types: ["minor", "patch"]                                                             
+      security-fixes:                                                                                
+        applies-to: security-updates                                                                 
+        patterns: ["*"]                                                                              
+    ignore:                                                                                          
+      - dependency-name: "typescript"                                                                
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]                 
+      - dependency-name: "@types/node"                                                               
+        update-types: ["version-update:semver-major"]                                                
+                                                                                                      
+  - package-ecosystem: "github-actions"                                                              
+    directory: "/"                                                                                   
+    schedule:                                                                                        
+      interval: "weekly"                                                                             
+    commit-message:                                                                                  
+      prefix: "chore"                                                                                
+    groups:                                                                                          
+      actions:                                                                                       
+        patterns: ["*"] 

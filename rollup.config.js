@@ -1,6 +1,36 @@
-import json from "@rollup/plugin-json";
-import terser from "@rollup/plugin-terser";
-import typescript from "@rollup/plugin-typescript";
+import { transform } from "esbuild";
+
+const PUBLIC_FIELDS = ["name", "version", "description", "homepage", "author", "license"];
+
+// Only the fields pkInfo documents; the rest of package.json does not belong in the bundle.
+const packageJson = () => ({
+	name: "package-json",
+	transform(code, id) {
+		if (!id.endsWith("package.json")) return null;
+		const pkg = JSON.parse(code);
+		return {
+			code: PUBLIC_FIELDS.map((k) => `export const ${k} = ${JSON.stringify(pkg[k])};`).join("\n"),
+			map: { mappings: "" },
+		};
+	},
+});
+
+// Types are checked by `npm run typecheck`; this only compiles.
+const compileTypes = () => ({
+	name: "compile-types",
+	resolveId(source, importer) {
+		return importer?.endsWith(".ts") && source.startsWith("./")
+			? this.resolve(source.replace(/\.js$/, ".ts"), importer, { skipSelf: true })
+			: null;
+	},
+	transform: (code, id) =>
+		id.endsWith(".ts") ? transform(code, { loader: "ts", target: "node22", sourcemap: true, sourcefile: id }) : null,
+});
+
+const minifyChunk = () => ({
+	name: "minify",
+	renderChunk: (code) => transform(code, { minify: true, target: "node22", format: "esm", sourcemap: true }),
+});
 
 const external = [
 	"process",
@@ -35,7 +65,7 @@ export default [
 			},
 		],
 		treeshake: false, // Required: PDF.js base has global side effects that tree-shaking would break
-		plugins: [json()],
+		plugins: [packageJson()],
 	},
 	// Build 2: CLI bundle (src/cli/ -> bin/cli/)
 	// Depends on Build 1: imports dist/pdfparser.js as external at runtime
@@ -50,6 +80,6 @@ export default [
 			},
 		],
 		treeshake: true,
-		plugins: [typescript({ tsconfig: "./tsconfig.json" }), terser()],
+		plugins: [compileTypes(), minifyChunk()],
 	},
 ];
