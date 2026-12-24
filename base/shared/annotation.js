@@ -344,8 +344,10 @@ var WidgetAnnotation = (function WidgetAnnotationClosure() {
       return decodeText(value);
     }
     var values = value.map(function (item) {
-      return decodeText(xref.fetchIfRef(item));
-    });
+      return xref.fetchIfRef(item);
+    }).filter(function (item) {
+      return item !== null; // a reference to an undefined object
+    }).map(decodeText);
     return values.length > 1 ? values : values[0] || '';
   }
 

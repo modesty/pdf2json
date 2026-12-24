@@ -85,4 +85,13 @@ describe("Choice fields", () => {
 		assert.deepStrictEqual(V, ["Red", "G"]);
 		assert.deepStrictEqual(PL, { D: ["Red", "G"], V: ["Red", "Green"] });
 	});
+
+	it("should not fail on references to undefined objects", async () => {
+		const items = await parseChoice(`/Ff ${MULTI_SELECT} /Opt [99 0 R (Red) [(G) 99 0 R]] /V [99 0 R (Red)]`);
+		assert.strictEqual(items.V, "Red");
+		assert.deepStrictEqual(items.PL, { D: ["Red", "G"], V: ["Red", ""] });
+		const whole = await parseChoice(`/Ff ${MULTI_SELECT} /Opt 99 0 R /V 99 0 R`);
+		assert.strictEqual(whole.V, undefined);
+		assert.deepStrictEqual(whole.PL, { D: [], V: [] });
+	});
 });
