@@ -146,7 +146,7 @@ declare namespace PDFParser {
 		id: string;
 		type: "alpha" | "box" | "radio" | "date" | "link" | "signature";
 		calc: boolean;
-		value: string | boolean;
+		value: string | string[] | boolean;
 	}
 
 	export interface Box {

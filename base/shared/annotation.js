@@ -330,6 +330,25 @@ PDFJS.Annotation = Annotation;
 
 var WidgetAnnotation = (function WidgetAnnotationClosure() {
 
+  function decodeText(value) {
+    if (isName(value)) {
+      value = value.name;
+    }
+    return isString(value) ? stringToPDFString(value) : '';
+  }
+
+  // The value is a string or a name. Only a list box with several selected
+  // options stores an array of strings.
+  function decodeFieldValue(value, xref) {
+    if (!isArray(value)) {
+      return decodeText(value);
+    }
+    var values = value.map(function (item) {
+      return decodeText(xref.fetchIfRef(item));
+    });
+    return values.length > 1 ? values : values[0] || '';
+  }
+
   function WidgetAnnotation(params) {
     Annotation.call(this, params);
 
@@ -340,9 +359,7 @@ var WidgetAnnotation = (function WidgetAnnotationClosure() {
     var dict = params.dict;
     var data = this.data;
 
-    var rawValue = Util.getInheritableProperty(dict, 'V') || '';
-    var value = (rawValue.name ? rawValue.name : rawValue) || '';
-    data.fieldValue = stringToPDFString(value);
+    data.fieldValue = decodeFieldValue(Util.getInheritableProperty(dict, 'V'), dict.xref);
 
     data.alternativeText = stringToPDFString(dict.get('TU') || '');
 
@@ -393,7 +410,7 @@ var WidgetAnnotation = (function WidgetAnnotationClosure() {
       itemNameStr = itemNameStr.replace(/[.\s\W]+/g, '_'); //replace spaces and non-word character (not [^a-zA-Z0-9_]) with _
       data.fullName = itemNameStr.replace(/^[\s_,:.;\/\\]+/, ''); //replace starting punctuation
 
-      PDFAnno.processAnnotation(dict, data);
+      PDFAnno.processAnnotation(dict, data, stringToPDFString);
   }
 
   var parent = Annotation.prototype;
