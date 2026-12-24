@@ -42,8 +42,9 @@ async function parseChoice(field, extraObjs) {
 			pdfParser.parseBuffer(buildPdf(field, extraObjs), 0);
 		});
 		const [{ V, PL }] = data.Pages[0].Fields;
-		const [{ value }] = pdfParser.getAllFieldsTypes();
-		return { V, PL, value };
+		const [fieldType] = pdfParser.getAllFieldsTypes();
+		const [fieldData] = pdfParser.getAllFieldData();
+		return { V, PL, fieldType, fieldData };
 	} finally {
 		pdfParser.destroy();
 	}
@@ -51,23 +52,30 @@ async function parseChoice(field, extraObjs) {
 
 describe("Choice fields", () => {
 	it("should return all selected options of a list box", async () => {
-		const { V, PL, value } = await parseChoice(`/Ff ${MULTI_SELECT} /Opt [(Red) (Green) (Blue)] /V [(Red) (Blue)]`);
+		const { V, PL, fieldType, fieldData } = await parseChoice(
+			`/Ff ${MULTI_SELECT} /Opt [(Red) (Green) (Blue)] /V [(Red) (Blue)]`
+		);
 		assert.deepStrictEqual(V, ["Red", "Blue"]);
-		assert.deepStrictEqual(value, ["Red", "Blue"]);
+		for (const field of [fieldType, fieldData]) {
+			assert.strictEqual(field.value, "Red");
+			assert.deepStrictEqual(field.values, ["Red", "Blue"]);
+		}
 		assert.deepStrictEqual(PL.V, ["Red", "Green", "Blue"]);
 	});
 
 	it("should return a single selected option as a string", async () => {
 		const inArray = await parseChoice(`/Ff ${MULTI_SELECT} /Opt [(Red) (Green)] /V [(Green)]`);
 		assert.strictEqual(inArray.V, "Green");
+		assert.strictEqual(inArray.fieldType.value, "Green");
+		assert.ok(!("values" in inArray.fieldType));
 		const plain = await parseChoice(`/Ff ${COMBO} /Opt [(Red) (Green)] /V (Green)`);
 		assert.strictEqual(plain.V, "Green");
 	});
 
 	it("should leave out the value when nothing is selected", async () => {
-		const { V, value } = await parseChoice(`/Ff ${MULTI_SELECT} /Opt [(Red) (Green)] /V []`);
+		const { V, fieldType } = await parseChoice(`/Ff ${MULTI_SELECT} /Opt [(Red) (Green)] /V []`);
 		assert.strictEqual(V, undefined);
-		assert.strictEqual(value, "");
+		assert.strictEqual(fieldType.value, "");
 	});
 
 	it("should decode UTF-16 options and values", async () => {
