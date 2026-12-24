@@ -605,7 +605,7 @@ Boxsets: [
 ] //end of Boxsets array
 ```
 
-'Fields' array contains parsed object for text input (Name: 'alpha'), drop down list (Name: 'apha', but has 'PL' object which contains label array in 'PL.D' and value array in 'PL.V'), link button (Name: 'link', linked URL is in 'FL.form.Id' field). Some examples:
+'Fields' array contains parsed object for text input (Name: 'alpha'), drop down list (Name: 'apha', but has 'PL' object which contains label array in 'PL.D' and value array in 'PL.V'; when a list box has several selected options, 'V' is an array of strings), link button (Name: 'link', linked URL is in 'FL.form.Id' field). Some examples:
 
 Text input box example:
 

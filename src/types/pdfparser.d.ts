@@ -147,7 +147,7 @@ export declare interface FieldType {
 	id: string;
 	type: "alpha" | "box" | "radio" | "date" | "link" | "signature";
 	calc: boolean;
-	value: string | boolean;
+	value: string | string[] | boolean;
 }
 
 export declare interface Box {

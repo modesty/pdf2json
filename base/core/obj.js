@@ -1011,8 +1011,8 @@ var XRef = (function XRefClosure() {
 
     getEntry: function XRef_getEntry(i) {
       var e = this.entries[i];
-      if (e === null)
-        return null;
+      if (!e)
+        return null; // the object is not defined in the file, PDF Spec 7.3.10
       return e.free || !e.offset ? null : e; // returns null if entry is free
     },
     fetchIfRef: function XRef_fetchIfRef(obj) {
