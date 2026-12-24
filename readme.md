@@ -1047,12 +1047,13 @@ pdfParser.loadPDF(pdfFilePath, 5);
 
 When scanning a directory, pdf2json only skips hidden files (dotfiles). All other `.pdf` files are processed.
 
-v0.6.2 added "-t" command line argument to generate fields json file in addition to parsed json. The fields json file will contain one Array which contains fieldInfo object for each field, and each fieldInfo object will have 4 fields:
+v0.6.2 added "-t" command line argument to generate fields json file in addition to parsed json. The fields json file will contain one Array which contains fieldInfo object for each field, and each fieldInfo object will have these fields:
 
 - id: field ID
 - type: string name of field type, like radio, alpha, etc
 - calc: true if read only, otherwise false
-- value: initial value of the field
+- value: initial value of the field; the first selected option when a list box has several
+- values: array of all selected options, only present when a list box has more than one
 
 Example of fields.json content:
 

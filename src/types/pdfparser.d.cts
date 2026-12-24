@@ -146,7 +146,10 @@ declare namespace PDFParser {
 		id: string;
 		type: "alpha" | "box" | "radio" | "date" | "link" | "signature";
 		calc: boolean;
-		value: string | string[] | boolean;
+		/** For a list box with several selected options, the first one; see `values` */
+		value: string | boolean;
+		/** All selected options; only set when a list box has more than one */
+		values?: string[];
 	}
 
 	export interface Box {
