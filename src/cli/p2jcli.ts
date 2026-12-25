@@ -218,8 +218,12 @@ class PDFProcessor {
 		this.#outputDir = "";
 		this.#outputPath = "";
 
-		if (this.#pdfParser && !SINGLETON_PDF_PARSER) {
-			this.#pdfParser.destroy();
+		if (SINGLETON_PDF_PARSER) {
+			// the next file must not reach the listeners of this one
+			this.#pdfParser?.removeAllListeners();
+			this.#pdfParser?.resetPDFJS(PROCESS_RAW_TEXT_CONTENT);
+		} else {
+			this.#pdfParser?.destroy();
 		}
 		this.#pdfParser = null;
 		this.#cli = null;
@@ -445,10 +449,17 @@ export default class PDFCLI {
 		}
 	}
 
-	processFiles(inputDir: string, files: string[]): Promise<PromiseSettledResult<unknown>[]> {
-		const allPromises: Promise<unknown>[] = [];
-		files.forEach((file: string) => allPromises.push(this.processOneFile(inputDir, file)));
-		return Promise.allSettled(allPromises);
+	async processFiles(inputDir: string, files: string[]): Promise<PromiseSettledResult<unknown>[]> {
+		if (!SINGLETON_PDF_PARSER) {
+			return Promise.allSettled(files.map((file) => this.processOneFile(inputDir, file)));
+		}
+
+		// a shared parser can only parse one file at a time
+		const results: PromiseSettledResult<unknown>[] = [];
+		for (const file of files) {
+			results.push(...(await Promise.allSettled([this.processOneFile(inputDir, file)])));
+		}
+		return results;
 	}
 
 	async processOneDirectory(inputDir: string): Promise<PromiseSettledResult<unknown>[]> {
