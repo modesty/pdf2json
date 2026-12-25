@@ -21,6 +21,10 @@ export interface PDFJSAPI {
 	verbosity: (level?: number) => void;
 	/** PDF document loader function */
 	getDocument: (params: any) => any;
+	/** Annotation base class; `fromRef` creates every annotation that the engine reads */
+	Annotation: any;
+	/** Decodes a PDF text string (PDFDocEncoding or UTF-16BE) */
+	stringToPDFString: (str: string) => string;
 	/** Promise implementation used by PDF.js */
 	Promise: any;
 }
