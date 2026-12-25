@@ -68,6 +68,7 @@ fs.writeFileSync(
   ${"export const PDFJS = { disableWorker: true };"}
   ${"const globalScope = { console, PDFJS };"}
   ${_baseCode}
+  ${"PDFJS.stringToPDFString = stringToPDFString;"}
   `,
 	{
 		encoding: "utf8",

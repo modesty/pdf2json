@@ -77,7 +77,23 @@ declare namespace PDFParser {
 		Texts: Text[];
 		Fields: Field[];
 		Boxsets: Boxset[];
+		/** Annotations that are not form elements; only set when the page has some */
+		Annots?: Annot[];
 	}
+
+	export interface FreeTextAnnot {
+		type: "FreeText";
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		A: "left" | "center" | "right";
+		/** Text of the annotation; "\n" separates lines */
+		V: string;
+	}
+
+	/** Check `type` before reading other properties: more annotation types may be added */
+	export type Annot = FreeTextAnnot;
 
 	export interface Fill {
 		x: number;

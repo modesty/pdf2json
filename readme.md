@@ -381,6 +381,25 @@ Each page object within 'Pages' array describes page elements and attributes wit
         - 'T': actual text
         - 'S': style index from style dictionary. More info about 'Style Dictionary' can be found at 'Dictionary Reference' section
         - 'TS': [fontFaceId, fontSize, 1/0 for bold, 1/0 for italic]
+- 'Annots': an array of annotations that are not form elements, only present when the page has some. Currently it holds FreeText annotations (text notes or typewriter text added on top of the page); empty and hidden ones are left out. Their text is not part of 'Texts', 'Fields' or the raw text content:
+    - 'type': 'FreeText'. Check it before reading other properties, because more annotation types may be added
+    - 'x', 'y', 'w' and 'h': relative coordinates and size in page unit
+    - 'A': text alignment: left, center or right
+    - 'V': the text, "\n" separates lines
+
+```javascript
+Annots: [
+ {
+  type: "FreeText",
+  x: 6.25,
+  y: 15.75,
+  w: 12.5,
+  h: 2.5,
+  A: "left",
+  V: "First line\nSecond line"
+ }
+]
+```
 
 v0.4.5 added support when fields attributes information is defined in external xml file. pdf2json will always try load field attributes xml file based on file name convention (pdfFileName.pdf's field XML file must be named pdfFileName_fieldInfo.xml in the same directory). If found, fields info will be injected.
 
