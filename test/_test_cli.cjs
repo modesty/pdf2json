@@ -77,6 +77,35 @@ describe("CLI", () => {
 		assert.ok(files.length > 0);
 	});
 
+	for (const flags of [[], ["-r"]]) {
+		it(`-si gives the same output for a directory as separate parsers ${flags.join("")}`, async () => {
+			const inputDir = path.join(tmpDir, "in");
+			fs.mkdirSync(inputDir);
+			fs.copyFileSync(TEST_PDF, path.join(inputDir, "a.pdf"));
+			// a file that fails must not affect the ones after it
+			fs.copyFileSync(path.join(__dirname, "pdf/misc/i43_err_encrypted.pdf"), path.join(inputDir, "b.pdf"));
+			fs.copyFileSync(path.join(__dirname, "pdf/fd/form/F1040EZ.pdf"), path.join(inputDir, "c.pdf"));
+
+			const parseTo = async (name, ...extraFlags) => {
+				const outputDir = path.join(tmpDir, name);
+				const args = ["-f", inputDir, "-o", outputDir, "-j", "-t", "-c", "-m", ...flags, ...extraFlags];
+				const { stdout, stderr, exitCode } = await runCLI(args);
+				assert.strictEqual(exitCode, 1, stderr);
+				const { stats } = JSON.parse(stdout.split("\n").find((line) => line.startsWith("{")));
+				const outputs = ["a", "c"].flatMap((file) =>
+					["json", "fields.json", "content.txt", "merged.json"].map((ext) =>
+						fs.readFileSync(path.join(outputDir, `${file}.${ext}`), "utf8")
+					)
+				);
+				return { stats, outputs };
+			};
+
+			const shared = await parseTo("shared", "-si");
+			assert.deepStrictEqual(shared.stats, { input: 3, success: 2, failed: 1 });
+			assert.deepStrictEqual(shared, await parseTo("separate"));
+		});
+	}
+
 	it("--json flag outputs structured JSON to stdout", async () => {
 		const { stdout, exitCode } = await runCLI(["-f", TEST_PDF, "-o", tmpDir, "--json"]);
 		assert.strictEqual(exitCode, 0);
