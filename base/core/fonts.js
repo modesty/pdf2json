@@ -2195,7 +2195,7 @@ var Font = (function FontClosure() {
           this.toUnicode = properties.toUnicode;
         } else {
           // Create a basic toUnicode map for common glyph names
-          const toUnicode = {};
+          const toUnicode = []; // spaceWidth calls indexOf on it
           const encoding = properties.baseEncoding || [];
           for (let i = 0; i < encoding.length; i++) {
             const glyphName = encoding[i];
